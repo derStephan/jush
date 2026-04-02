@@ -86,11 +86,11 @@ jush.autocompleteSql = function (esc, tablesColumns) {
 			}
 		}
 
-		if (query.includes(esc[0]) && !/^\w/.test(before)) { // if there's any ` in the query, use ` everywhere unless the user starts typing letters
-			allTables.forEach(addEsc);
-			columns.forEach(addEsc);
-			thisColumns.forEach(addEsc);
-		}
+		// escape columns and tables if necessary
+		allTables.forEach(addEsc);
+		columns.forEach(addEsc);
+		thisColumns.forEach(addEsc);
+		
 		
 		const ac = {};
 		for (const keywords of [preferred, keywordsDefault]) {
@@ -103,7 +103,7 @@ jush.autocompleteSql = function (esc, tablesColumns) {
 								continue;
 							}
 						}
-						if (keyword.length > before.length && keyword.toUpperCase().startsWith(before.toUpperCase())) {
+						if (keyword.length > before.length && keyword.toUpperCase().includes(before.toUpperCase())) {
 							const isCol = (keywords[re] == columns || keywords[re] == thisColumns);
 							ac[keyword + (isCol ? '' : ' ')] = before.length;
 						}
@@ -111,12 +111,14 @@ jush.autocompleteSql = function (esc, tablesColumns) {
 				}
 			}
 		}
-		
 		return ac;
 	}
-	
-	function addEsc(val, key, array) {
-		array[key] = esc[0] + val.replace(/\.?$/, esc[1] + '$&');
+
+	/** escape table names and column names if they contain special characters */
+	function addEsc(val, key, array){
+	  if (/[^A-Za-z0-9_]/.test(val)){
+	    array[key] = esc[0] + val.replace(/\.?$/, esc[1] + '$&');
+	  }
 	}
 
 	/** Change odd ` to esc[0], even to esc[1] */
